@@ -1,17 +1,19 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
-import { Stack } from "expo-router";
+import { DarkTheme, DefaultTheme, ThemeProvider, Stack, } from "expo-router";
 import { useColorScheme } from "react-native";
+import { AuthProvider } from "../context/auth-provider";
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    <ThemeProvider
-      value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-    >
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(public)" />
-      </Stack>
-    </ThemeProvider>
+    <AuthProvider>
+      <ThemeProvider
+        value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+      >
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(public)" />
+        </Stack>
+      </ThemeProvider>
+    </AuthProvider>
   );
 }

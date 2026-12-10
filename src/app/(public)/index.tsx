@@ -1,18 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Image,
-  ImageBackground,
-  Platform,
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StatusBar as RNStatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, FlatList, Image, ImageBackground, Platform, Pressable, SafeAreaView, ScrollView, StatusBar as RNStatusBar, StyleSheet, Text, View, } from "react-native";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
@@ -37,13 +24,13 @@ const ROLES: {
     icon: "key-outline",
     title: "I own property",
     description: "List it and find tenants",
-    route: "/register/property-owner",
+    route: "/register",
   },
   {
     icon: "construct-outline",
     title: "I offer a service or want to hire",
     description: "Carpenters, plumbers and more",
-    route: "/register/service-provider",
+    route: "/register",
   },
 ];
 
@@ -103,31 +90,43 @@ export default function PublicHomePage() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.brandContainer}>
-            <Image
-              source={require("../../../assets/images/GreenSpringLogo.jpeg")}
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
-            <Text style={styles.logo}>
-              GreenSpring<Text style={styles.logoAccent}>Homes</Text>
-            </Text>
-          </View>
+      {/* Header */}
+<View style={styles.header}>
+  <View style={styles.brandContainer}>
+    <Image
+      source={require("../../../assets/images/GreenSpringLogo.jpeg")}
+      style={styles.logoImage}
+      resizeMode="contain"
+    />
+    <Text style={styles.logo} numberOfLines={1}>
+      GreenSpring<Text style={styles.logoAccent}>Homes</Text>
+    </Text>
+  </View>
 
-          <Pressable
-            style={({ pressed }) => [
-              styles.headerButton,
-              pressed && styles.pressed,
-            ]}
-            onPress={() => router.push("/(public)/explore")}
-          >
-            <Ionicons name="search" size={14} color="#14532D" />
-            <Text style={styles.headerButtonText}>Explore</Text>
-          </Pressable>
-        </View>
+  <View style={styles.headerActions}>
+    <Pressable
+      style={({ pressed }) => [
+        styles.headerButton,
+        pressed && styles.pressed,
+      ]}
+      onPress={() => router.push("/(public)/explore")}
+    >
+      <Ionicons name="search" size={14} color="#14532D" />
+      <Text style={styles.headerButtonText}>Explore</Text>
+    </Pressable>
 
+    <Pressable
+      style={({ pressed }) => [
+        styles.joinButton,
+        pressed && styles.pressed,
+      ]}
+      onPress={() => router.push("/auth/register")}
+    >
+      <Text style={styles.joinButtonText}>Join</Text>
+      <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
+    </Pressable>
+  </View>
+</View>
         {/* Hero */}
         <View style={styles.hero}>
           <ImageBackground
@@ -171,7 +170,7 @@ export default function PublicHomePage() {
                     styles.ghostButton,
                     pressed && styles.pressed,
                   ]}
-                  onPress={() => router.push("/register/property-owner")}
+                  onPress={() => router.push("/auth/register")}
                 >
                   <Text style={styles.ghostButtonText}>List a property</Text>
                 </Pressable>
@@ -348,49 +347,72 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.85,
   },
-
-  /* Header */
-  header: {
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  brandContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  logoImage: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-  },
-  logo: {
-    color: "#0F2A1D",
-    fontSize: 19,
-    fontWeight: "800",
-    letterSpacing: -0.3,
-  },
-  logoAccent: {
-    color: "#239653",
-  },
-  headerButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "#E3F1E8",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 999,
-  },
   headerButtonText: {
     color: "#14532D",
     fontSize: 13,
     fontWeight: "700",
   },
+header: {
+  paddingHorizontal: 16,
+  paddingVertical: 14,
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 8,
+},
+brandContainer: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 8,
+  flexShrink: 1,   
+  minWidth: 0,
+},
+logoImage: {
+  width: 32,
+  height: 32,
+  borderRadius: 9,
+},
+logo: {
+  color: "#0F2A1D",
+  fontSize: 16,
+  fontWeight: "800",
+  letterSpacing: -0.3,
+  flexShrink: 1,
+},
+logoAccent: {
+  color: "#176B3A",
+},
+headerActions: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 6,
+  flexShrink: 0, 
+},
+headerButton: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 5,
+  backgroundColor: "#E3F1E8",
+  paddingHorizontal: 12,
+  paddingVertical: 9,
+  borderRadius: 999,
+},
+joinButton: {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 5,
+  backgroundColor: "#14532D",
+  paddingHorizontal: 12,
+  paddingVertical: 9,
+  borderRadius: 999,
+},
 
+joinButtonText: {
+  color: "#FFFFFF",
+  fontSize: 13,
+  fontWeight: "700",
+},
   /* Hero */
   hero: {
     marginHorizontal: 16,
