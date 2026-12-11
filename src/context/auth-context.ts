@@ -1,9 +1,4 @@
-
-import {
-  createContext,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { createContext, type Dispatch, type SetStateAction, } from "react";
 
 export interface User {
   firstname: string;

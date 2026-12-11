@@ -1,14 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 
-const tenantHome = () => {
+const SavePropertyButton = () => {
   return (
     <View>
-      <Text>tenant-home</Text>
+      <Text>SavePropertyButton</Text>
     </View>
   )
 }
 
-export default tenantHome
+export default SavePropertyButton
 
 const styles = StyleSheet.create({})

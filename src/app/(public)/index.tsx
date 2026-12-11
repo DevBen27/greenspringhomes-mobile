@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Image, ImageBackground, Platform, Pressable, SafeAreaView, ScrollView, StatusBar as RNStatusBar, StyleSheet, Text, View, } from "react-native";
+import { ActivityIndicator, FlatList, Image, Platform, Pressable, SafeAreaView, ScrollView, StatusBar as RNStatusBar, StyleSheet, Text, View,} from "react-native";
+import { useVideoPlayer, VideoView } from "expo-video";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
@@ -81,6 +82,14 @@ export default function PublicHomePage() {
       mounted = false;
     };
   }, []);
+  const heroPlayer = useVideoPlayer(
+  require("../../../assets/videos/hero-background.mp4"),
+  (player) => {
+    player.loop = true;
+    player.muted = true;
+    player.play();
+  }
+);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -91,93 +100,178 @@ export default function PublicHomePage() {
         contentContainerStyle={styles.scrollContent}
       >
       {/* Header */}
-<View style={styles.header}>
-  <View style={styles.brandContainer}>
-    <Image
-      source={require("../../../assets/images/GreenSpringLogo.jpeg")}
-      style={styles.logoImage}
-      resizeMode="contain"
-    />
-    <Text style={styles.logo} numberOfLines={1}>
-      GreenSpring<Text style={styles.logoAccent}>Homes</Text>
-    </Text>
-  </View>
+      <View style={styles.header}>
+        <View style={styles.brandContainer}>
+          <Image
+            source={require("../../../assets/images/GreenSpringLogo.jpeg")}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
+          <Text style={styles.logo} numberOfLines={1}>
+            GreenSpring<Text style={styles.logoAccent}>Homes</Text>
+          </Text>
+        </View>
 
-  <View style={styles.headerActions}>
-    <Pressable
-      style={({ pressed }) => [
-        styles.headerButton,
-        pressed && styles.pressed,
-      ]}
-      onPress={() => router.push("/(public)/explore")}
-    >
-      <Ionicons name="search" size={14} color="#14532D" />
-      <Text style={styles.headerButtonText}>Explore</Text>
-    </Pressable>
-
-    <Pressable
-      style={({ pressed }) => [
-        styles.joinButton,
-        pressed && styles.pressed,
-      ]}
-      onPress={() => router.push("/auth/register")}
-    >
-      <Text style={styles.joinButtonText}>Join</Text>
-      <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
-    </Pressable>
-  </View>
-</View>
-        {/* Hero */}
-        <View style={styles.hero}>
-          <ImageBackground
-            source={require("../../../assets/images/GreenSpringHomes1.jpg")}
-            style={styles.heroBackground}
-            resizeMode="cover"
+        <View style={styles.headerActions}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.headerButton,
+              pressed && styles.pressed,
+            ]}
+            onPress={() => router.push("/(public)/explore")}
           >
-            <View style={styles.heroOverlay} />
-            <View style={styles.heroOverlayBottom} />
+            <Ionicons name="search" size={14} color="#14532D" />
+            <Text style={styles.headerButtonText}>Explore</Text>
+          </Pressable>
 
-            <View style={styles.heroContent}>
-              <View style={styles.heroBadge}>
-                <Ionicons name="shield-checkmark" size={14} color="#86EFAC" />
-                <Text style={styles.heroBadgeText}>
-                  Tenants, owners and trusted professionals
+          <Pressable
+            style={({ pressed }) => [
+              styles.joinButton,
+              pressed && styles.pressed,
+            ]}
+            onPress={() => router.push("/auth/register")}
+          >
+            <Text style={styles.joinButtonText}>Join</Text>
+            <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
+          </Pressable>
+        </View>
+      </View>
+        
+{/* Hero */}
+      <View style={styles.hero}>
+        {/* Fallback image */}
+        <Image
+          source={require("../../../assets/images/GreenSpringHomes1.jpg")}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
+
+        {/* Background video */}
+        <VideoView
+          player={heroPlayer}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          nativeControls={false}
+          allowsPictureInPicture={false}
+        />
+
+        {/* Dark overlays */}
+        <View style={styles.heroOverlay} />
+        <View style={styles.heroOverlayBottom} />
+
+        {/* Hero content */}
+        <View style={styles.heroContent}>
+          <View style={styles.heroBadge}>
+            <Ionicons
+              name="shield-checkmark"
+              size={16}
+              color="#86EFAC"
+            />
+            <Text style={styles.heroBadgeText}>
+              Tenants, property owners and trusted professionals
+            </Text>
+          </View>
+
+          <Text style={styles.heroTitle}>
+            Find a Home.{"\n"}
+            List a Property.{"\n"}
+            <Text style={styles.heroTitleAccent}>Hire a Pro.</Text>
+          </Text>
+
+          <Text style={styles.heroDescription}>
+            GreenSpringHomes brings everyone in property together.
+            Tenants find verified homes, owners reach genuine tenants,
+            and skilled professionals get hired.
+          </Text>
+
+          {/* Audience cards */}
+          <View style={styles.audienceCards}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.audienceCard,
+                pressed && styles.audienceCardPressed,
+              ]}
+              onPress={() => router.push("/(public)/explore")}
+            >
+              <View style={styles.audienceIcon}>
+                <Ionicons name="home-outline" size={22} color="#4ADE80" />
+              </View>
+
+              <View style={styles.audienceText}>
+                <Text style={styles.audienceTitle}>I need a home</Text>
+                <Text style={styles.audienceDescription}>
+                  Browse verified properties
+                </Text>
+                <Text style={styles.audienceCTA}>Explore Properties →</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              style={({ pressed }) => [
+                styles.audienceCard,
+                pressed && styles.audienceCardPressed,
+              ]}
+              onPress={() => router.push("/auth/register")}
+            >
+              <View style={styles.audienceIcon}>
+                <Ionicons name="key-outline" size={22} color="#4ADE80" />
+              </View>
+
+              <View style={styles.audienceText}>
+                <Text style={styles.audienceTitle}>I own property</Text>
+                <Text style={styles.audienceDescription}>
+                  List it and find tenants
+                </Text>
+                <Text style={styles.audienceCTA}>List Your Property →</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              style={({ pressed }) => [
+                styles.audienceCard,
+                pressed && styles.audienceCardPressed,
+              ]}
+              onPress={() => router.push("/auth/register")}
+            >
+              <View style={styles.audienceIcon}>
+                <Ionicons name="construct-outline" size={22} color="#4ADE80" />
+              </View>
+
+              <View style={styles.audienceText}>
+                <Text style={styles.audienceTitle}>
+                  I offer a service / I Hire
+                </Text>
+                <Text style={styles.audienceDescription}>
+                  Carpenters, plumbers and more
+                </Text>
+                <Text style={styles.audienceCTA}>
+                  Join as a Professional →
                 </Text>
               </View>
+            </Pressable>
+          </View>
 
-              <Text style={styles.heroTitle}>
-                Find a home.{"\n"}List a property.{"\n"}Hire a pro.
-              </Text>
-
-              <Text style={styles.heroDescription}>
-                Tenants find verified homes, owners reach genuine tenants, and
-                skilled professionals get hired.
-              </Text>
-
-              <View style={styles.heroActions}>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.primaryButton,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={() => router.push("/(public)/explore")}
-                >
-                  <Text style={styles.primaryButtonText}>Browse homes</Text>
-                </Pressable>
-
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.ghostButton,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={() => router.push("/auth/register")}
-                >
-                  <Text style={styles.ghostButtonText}>List a property</Text>
-                </Pressable>
+          {/* Trust points */}
+          <View style={styles.heroTrustPoints}>
+            {[
+              "Verified Properties",
+              "Secure Bookings",
+              "Skilled Professionals",
+              "24/7 Support",
+            ].map((point) => (
+              <View key={point} style={styles.heroTrustItem}>
+                <Ionicons
+                  name="checkmark-circle"
+                  size={16}
+                  color="#4ADE80"
+                />
+                <Text style={styles.heroTrustText}>{point}</Text>
               </View>
-            </View>
-          </ImageBackground>
+            ))}
+          </View>
         </View>
+      </View>
+
 
         {/* Role cards, overlapping the hero */}
         <View style={styles.rolesContainer}>
@@ -242,7 +336,7 @@ export default function PublicHomePage() {
             ))}
           </View>
         </View>
-
+      
         {/* Latest properties */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -257,7 +351,7 @@ export default function PublicHomePage() {
               style={({ pressed }) => pressed && styles.pressed}
               onPress={() => router.push("/(public)/explore")}
             >
-              <Text style={styles.seeAll}>See all</Text>
+              <Text style={styles.seeAll}>See all →</Text>
             </Pressable>
           </View>
 
@@ -285,13 +379,21 @@ export default function PublicHomePage() {
             </View>
           ) : (
             <FlatList
-              data={properties.slice(0, 5)}
+              data={properties.slice(0, 8)}
               keyExtractor={(item) => item._id}
-              scrollEnabled={false}
-              renderItem={({ item }) => <PropertyCard property={item} />}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.propertyList}
+              ItemSeparatorComponent={() => <View style={{ width: 14 }} />}
+              renderItem={({ item }) => (
+                <View style={styles.propertyCardWrapper}>
+                  <PropertyCard property={item} />
+                </View>
+              )}
             />
           )}
         </View>
+
 
         {/* Bottom CTA */}
         <View style={styles.bottomCTA}>
@@ -414,96 +516,149 @@ joinButtonText: {
   fontWeight: "700",
 },
   /* Hero */
-  hero: {
-    marginHorizontal: 16,
-    borderRadius: 28,
-    overflow: "hidden",
-    backgroundColor: "#0F2A1D",
-  },
-  heroBackground: {
-    width: "100%",
-    minHeight: 470,
-    justifyContent: "flex-end",
-  },
-  heroOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(8, 24, 16, 0.38)",
-  },
-  heroOverlayBottom: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: "75%",
-    backgroundColor: "rgba(8, 24, 16, 0.55)",
-  },
-  heroContent: {
-    paddingHorizontal: 22,
-    paddingTop: 28,
-    paddingBottom: 64,
-  },
-  heroBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 7,
-    backgroundColor: "rgba(255,255,255,0.14)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.24)",
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  heroBadgeText: {
-    color: "#FFFFFF",
-    fontSize: 11,
-    fontWeight: "600",
-    flexShrink: 1,
-  },
-  heroTitle: {
-    color: "#FFFFFF",
-    fontSize: 38,
-    fontWeight: "800",
-    lineHeight: 44,
-    letterSpacing: -1,
-    marginTop: 18,
-  },
-  heroDescription: {
-    color: "rgba(255,255,255,0.82)",
-    fontSize: 14.5,
-    lineHeight: 22,
-    marginTop: 14,
-    maxWidth: 420,
-  },
-  heroActions: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-    marginTop: 22,
-  },
-  primaryButton: {
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 22,
-    paddingVertical: 14,
-    borderRadius: 999,
-  },
-  primaryButtonText: {
-    color: "#0F2A1D",
-    fontSize: 14,
-    fontWeight: "800",
-  },
-  ghostButton: {
-    paddingHorizontal: 22,
-    paddingVertical: 14,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.5)",
-  },
-  ghostButtonText: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "700",
-  },
+
+/* Hero */
+hero: {
+  marginHorizontal: 16,
+  minHeight: 780,
+  borderRadius: 28,
+  overflow: "hidden",
+  backgroundColor: "#000000",
+  justifyContent: "center",
+},
+
+heroOverlay: {
+  ...StyleSheet.absoluteFill,
+  backgroundColor: "rgba(0,0,0,0.55)",
+},
+
+heroOverlayBottom: {
+  position: "absolute",
+  left: 0,
+  right: 0,
+  bottom: 0,
+  height: "75%",
+  backgroundColor: "rgba(0,0,0,0.30)",
+},
+
+heroContent: {
+  paddingHorizontal: 20,
+  paddingVertical: 38,
+  zIndex: 2,
+},
+
+heroBadge: {
+  flexDirection: "row",
+  alignItems: "center",
+  alignSelf: "flex-start",
+  gap: 7,
+  backgroundColor: "rgba(0,0,0,0.55)",
+  borderWidth: 1,
+  borderColor: "rgba(255,255,255,0.25)",
+  borderRadius: 999,
+  paddingHorizontal: 12,
+  paddingVertical: 9,
+},
+
+heroBadgeText: {
+  color: "#FFFFFF",
+  fontSize: 11,
+  fontWeight: "600",
+  flexShrink: 1,
+},
+
+heroTitle: {
+  color: "#FFFFFF",
+  fontSize: 36,
+  fontWeight: "800",
+  lineHeight: 44,
+  letterSpacing: -1,
+  marginTop: 22,
+},
+
+heroTitleAccent: {
+  color: "#4ADE80",
+},
+
+heroDescription: {
+  color: "rgba(255,255,255,0.88)",
+  fontSize: 14,
+  lineHeight: 23,
+  marginTop: 14,
+},
+
+/* Audience cards */
+audienceCards: {
+  gap: 10,
+  marginTop: 25,
+},
+
+audienceCard: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 13,
+  padding: 14,
+  borderRadius: 17,
+  borderWidth: 1,
+  borderColor: "rgba(255,255,255,0.25)",
+  backgroundColor: "rgba(255,255,255,0.13)",
+},
+
+audienceCardPressed: {
+  backgroundColor: "rgba(255,255,255,0.25)",
+},
+
+audienceIcon: {
+  width: 46,
+  height: 46,
+  borderRadius: 13,
+  backgroundColor: "rgba(34,197,94,0.20)",
+  alignItems: "center",
+  justifyContent: "center",
+},
+
+audienceText: {
+  flex: 1,
+},
+
+audienceTitle: {
+  color: "#FFFFFF",
+  fontSize: 14,
+  fontWeight: "700",
+},
+
+audienceDescription: {
+  color: "#D1D5DB",
+  fontSize: 12,
+  marginTop: 3,
+},
+
+audienceCTA: {
+  color: "#4ADE80",
+  fontSize: 11,
+  fontWeight: "700",
+  marginTop: 6,
+},
+
+/* Trust points */
+heroTrustPoints: {
+  flexDirection: "row",
+  flexWrap: "wrap",
+  gap: 13,
+  marginTop: 24,
+},
+
+heroTrustItem: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 6,
+},
+
+heroTrustText: {
+  color: "#FFFFFF",
+  fontSize: 11,
+  fontWeight: "600",
+},
 
   /* Role cards */
   rolesContainer: {
@@ -647,6 +802,16 @@ joinButtonText: {
     fontSize: 13,
     marginTop: 3,
   },
+  // lastes properties
+
+    propertyList: {
+      paddingVertical: 8,
+      paddingRight: 20,
+    },
+
+    propertyCardWrapper: {
+      width: 285,
+    },
 
   /* Status boxes */
   messageBox: {

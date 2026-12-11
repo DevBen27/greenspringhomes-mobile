@@ -1,30 +1,47 @@
-import { useState, useRef } from "react";
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable,  StatusBar, StyleSheet, ScrollView , Text, TextInput, TouchableWithoutFeedback, View, } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import { Link, router, type Href } from "expo-router";
+
+import React, { useState } from "react";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { Link, useRouter } from "expo-router";
+import { Feather } from "@expo/vector-icons";
 import axios from "axios";
 import { useAuth } from "@/context/use-auth";
-import { getHomeRoute } from "@/utils/auth-routes";
-type FieldName = "email" | "password";
 
-type AuthUser = {
-  role: string;
-  onboardingCompleted?: boolean;
+type BackendError = {
+  message?: string;
 };
 
+type ErrorResponse = {
+  message?: string;
+  errors?: BackendError[];
+};
 
-export default function Login() {
+const Login = () => {
   const { login } = useAuth();
-  const insets = useSafeAreaInsets();
+  const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [focused, setFocused] = useState<FieldName | null>(null);
+
+  function toggleEye() {
+    setShowPassword((prev) => !prev);
+  }
 
   async function handleLogin() {
+    if (loading) return;
+
     setError(null);
 
     if (!email.trim() || !password) {
@@ -32,26 +49,42 @@ export default function Login() {
       return;
     }
 
-    setLoading(true);
-
     try {
-      const user = await login(email.trim(), password);
-      const route = getHomeRoute(user);
+      setLoading(true);
 
-      if (!route) {
+      const user = await login(email.trim().toLowerCase(), password);
+
+      if (user.role === "tenant") {
+        router.replace(
+          user.onboardingCompleted
+            ? "/(public)/explore"
+            : "/(public)/onboarding/tenant"
+        );
+      } else if (user.role === "propertyOwner") {
+        router.replace(
+          user.onboardingCompleted
+            ? "/(public)"
+            : "/onboarding/property-owner"
+        );
+      } else if (user.role === "serviceProvider") {
+        router.replace(
+          user.onboardingCompleted
+            ? "/(public)"
+            : "/(public)/onboarding/service-provider"
+        );
+      } else if (user.role === "admin") {
+        router.replace("/(public)");
+      } else {
         setError("Your account role could not be identified.");
-        return;
       }
-
-      router.replace(route);
-    } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
+    } catch (error: unknown) {
+      if (axios.isAxiosError<ErrorResponse>(error)) {
         setError(
-          err.response?.data?.message ||
+          error.response?.data?.message ||
             "Unable to log in. Please check your credentials."
         );
-      } else if (err instanceof Error) {
-        setError(err.message);
+      } else if (error instanceof Error) {
+        setError(error.message);
       } else {
         setError("Something went wrong. Please try again.");
       }
@@ -59,503 +92,298 @@ export default function Login() {
       setLoading(false);
     }
   }
-  const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
-  const emailRef = useRef<React.ElementRef<typeof TextInput>>(null);
-  const passwordRef = useRef<React.ElementRef<typeof TextInput>>(null);
 
-function scrollToInput(input: "email" | "password") {
-  setFocused(input);
-
-  setTimeout(() => {
-    if (input === "email") {
-      scrollRef.current?.scrollTo({
-        y: 180,
-        animated: true,
-      });
-    } else {
-      scrollRef.current?.scrollTo({
-        y: 260,
-        animated: true,
-      });
-    }
-  }, 100);
-}
-
-  function handleGooglePress() {
-    // Native Google sign-in needs expo-auth-session or
-    // @react-native-google-signin/google-signin. Once you have the ID token,
-    // call googleLogin(idToken) from useAuth and route with getHomeRoute().
-    setError("Google sign-in isn't set up on mobile yet.");
-  }
-
-  const fieldStyle = (name: FieldName) => [
-    styles.field,
-    focused === name && styles.fieldFocused,
-    error && styles.fieldError,
-  ];
-
-  const iconColor = (name: FieldName) =>
-    focused === name ? "#176B3A" : "#9AA89F";
-
- 
-return (
-  <KeyboardAvoidingView
-    style={styles.root}
-    behavior={Platform.OS === "ios" ? "padding" : "height"}
-    keyboardVerticalOffset={0}
-  >
-    <StatusBar barStyle="light-content" />
-
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+  return (
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === "ios" ? "padding" : "padding"}
+    >
       <ScrollView
-        ref={scrollRef}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode={
-          Platform.OS === "ios" ? "interactive" : "on-drag"
-        }
+        style={styles.screen}
         contentContainerStyle={styles.scrollContent}
-        bounces={false}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        {/* Hero */}
-        <View style={[styles.hero, { paddingTop: insets.top + 10 }]}>
-          <View style={styles.glowLarge} />
-          <View style={styles.glowSmall} />
+        <View style={styles.card}>
+          {/* Header */}
+          <View style={styles.header}>
+            <Text style={styles.brand}>
+              Green<Text style={styles.brandGreen}>Spring</Text>Homes
+            </Text>
 
-          <Pressable
-            onPress={() =>
-              router.canGoBack()
-                ? router.back()
-                : router.replace("/")
-            }
-            hitSlop={12}
-            style={styles.backButton}
-            accessibilityLabel="Go back"
-          >
-            <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
-          </Pressable>
+            <Text style={styles.title}>Welcome Back</Text>
 
-          <View style={styles.heroIcon}>
-            <Ionicons name="home" size={26} color="#FFFFFF" />
+            <Text style={styles.subtitle}>
+              Log in to your GreenSpringHomes account.
+            </Text>
           </View>
 
-          <Text style={styles.title}>Welcome back</Text>
-
-          <Text style={styles.subtitle}>
-            Log in to your GreenSpringHomes account.
-          </Text>
-        </View>
-
-        {/* Login Form */}
-        <View style={styles.sheet}>
+          {/* Error */}
           {error && (
-            <View style={styles.errorContainer} accessibilityRole="alert">
-              <Ionicons
+            <View style={styles.errorBox}>
+              <Feather
                 name="alert-circle"
-                size={20}
-                color="#B42318"
+                size={19}
+                color="#dc2626"
               />
+
               <Text style={styles.errorText}>{error}</Text>
             </View>
           )}
 
-          {/* Google */}
+          {/* Email */}
+          <View style={styles.field}>
+            <Text style={styles.label}>Email address</Text>
+
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              placeholder="you@example.com"
+              placeholderTextColor="#9ca3af"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              textContentType="emailAddress"
+              returnKeyType="next"
+              style={styles.input}
+            />
+          </View>
+
+          {/* Password */}
+          <View style={styles.field}>
+            <Text style={styles.label}>Password</Text>
+
+            <View style={styles.passwordWrapper}>
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Enter your password"
+                placeholderTextColor="#9ca3af"
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="current-password"
+                textContentType="password"
+                returnKeyType="go"
+                onSubmitEditing={handleLogin}
+                style={[styles.input, styles.passwordInput]}
+              />
+
+              <Pressable
+                onPress={toggleEye}
+                accessibilityLabel={
+                  showPassword ? "Hide password" : "Show password"
+                }
+                hitSlop={8}
+                style={styles.eyeButton}
+              >
+                <Feather
+                  name={showPassword ? "eye-off" : "eye"}
+                  size={20}
+                  color="#9ca3af"
+                />
+              </Pressable>
+            </View>
+          </View>
+
+          {/* Login */}
           <Pressable
-            style={({ pressed }) => [
-              styles.googleButton,
-              pressed && styles.pressed,
-            ]}
-            onPress={handleGooglePress}
+            onPress={handleLogin}
             disabled={loading}
+            style={({ pressed }) => [
+              styles.loginButton,
+              pressed && styles.pressed,
+              loading && styles.disabled,
+            ]}
           >
-            <Ionicons name="logo-google" size={19} color="#14201A" />
-            <Text style={styles.googleText}>
-              Continue with Google
-            </Text>
+            {loading ? (
+              <View style={styles.loadingRow}>
+                <ActivityIndicator color="#fff" size="small" />
+                <Text style={styles.loginButtonText}>Logging in...</Text>
+              </View>
+            ) : (
+              <Text style={styles.loginButtonText}>Log in</Text>
+            )}
           </Pressable>
 
-          {/* Divider */}
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          <View style={styles.form}>
-            {/* Email */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email address</Text>
-
-              <View style={fieldStyle("email")}>
-                <Ionicons
-                  name="mail-outline"
-                  size={19}
-                  color={iconColor("email")}
-                />
-
-                <TextInput
-                  ref={emailRef}
-                  style={styles.input}
-                  placeholder="you@example.com"
-                  placeholderTextColor="#9AA89F"
-                  value={email}
-                  onChangeText={setEmail}
-                  onFocus={() => scrollToInput("email")}
-                  onBlur={() => setFocused(null)}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  textContentType="emailAddress"
-                  editable={!loading}
-                  returnKeyType="next"
-                  onSubmitEditing={() => passwordRef.current?.focus()}
-                />
-              </View>
-            </View>
-
-            {/* Password */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Password</Text>
-
-              <View style={fieldStyle("password")}>
-                <Ionicons
-                  name="lock-closed-outline"
-                  size={19}
-                  color={iconColor("password")}
-                />
-
-                <TextInput
-                  ref={passwordRef}
-                  style={styles.input}
-                  placeholder="Enter your password"
-                  placeholderTextColor="#9AA89F"
-                  value={password}
-                  onChangeText={setPassword}
-                  onFocus={() => scrollToInput("password")}
-                  onBlur={() => setFocused(null)}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  textContentType="password"
-                  editable={!loading}
-                  onSubmitEditing={handleLogin}
-                  returnKeyType="go"
-                />
-
-                <Pressable
-                  onPress={() => setShowPassword(prev => !prev)}
-                  hitSlop={10}
-                  accessibilityLabel={
-                    showPassword ? "Hide password" : "Show password"
-                  }
-                >
-                  <Ionicons
-                    name={
-                      showPassword
-                        ? "eye-off-outline"
-                        : "eye-outline"
-                    }
-                    size={20}
-                    color="#6B7A71"
-                  />
-                </Pressable>
-              </View>
-            </View>
-
-            {/* Submit */}
-            <Pressable
-              style={({ pressed }) => [
-                styles.submitButton,
-                pressed && !loading && styles.pressed,
-                loading && styles.disabledButton,
-              ]}
-              onPress={handleLogin}
-              disabled={loading}
-            >
-              {loading ? (
-                <View style={styles.loadingContent}>
-                  <ActivityIndicator color="#FFFFFF" />
-                  <Text style={styles.submitButtonText}>
-                    Logging in…
-                  </Text>
-                </View>
-              ) : (
-                <View style={styles.loadingContent}>
-                  <Text style={styles.submitButtonText}>Log in</Text>
-                  <Ionicons
-                    name="arrow-forward"
-                    size={18}
-                    color="#FFFFFF"
-                  />
-                </View>
-              )}
-            </Pressable>
-          </View>
-
           {/* Register */}
-          <View style={styles.registerContainer}>
+          <View style={styles.registerRow}>
             <Text style={styles.registerText}>
               Don't have an account?{" "}
             </Text>
 
-            <Link href="/auth/register" asChild>
-              <Pressable hitSlop={8}>
-                <Text style={styles.registerLink}>
-                  Create an account
-                </Text>
-              </Pressable>
+            <Link href="/auth/register" style={styles.registerLink}>
+              Create an account
             </Link>
           </View>
-
-          <Text style={styles.footer}>
-            © {new Date().getFullYear()} GreenSpringHomes
-          </Text>
         </View>
       </ScrollView>
-    </TouchableWithoutFeedback>
-  </KeyboardAvoidingView>
-);
+    </KeyboardAvoidingView>
+  );
+};
 
-}
+export default Login;
 
+const GREEN = "#16a34a";
+const GREEN_DARK = "#15803d";
 
 const styles = StyleSheet.create({
-  root: {
+  flex: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+  },
+
+  screen: {
+    flex: 1,
+    backgroundColor: "#f9fafb",
   },
 
   scrollContent: {
     flexGrow: 1,
-  },
-
-  hero: {
-    backgroundColor: "#0F2A1D",
-    paddingHorizontal: 24,
-    paddingBottom: 54,
-    overflow: "hidden",
-  },
-
-  glowLarge: {
-    position: "absolute",
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: "#176B3A",
-    opacity: 0.55,
-    top: -90,
-    right: -80,
-  },
-
-  glowSmall: {
-    position: "absolute",
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: "#4ADE80",
-    opacity: 0.12,
-    bottom: -30,
-    left: -40,
-  },
-
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 36,
   },
 
-  heroIcon: {
-    width: 50,
-    height: 50,
-    borderRadius: 16,
-    backgroundColor: "#176B3A",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 20,
-    marginBottom: 14,
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#f3f4f6",
+    paddingHorizontal: 22,
+    paddingVertical: 30,
+  },
+
+  header: {
+    marginBottom: 30,
+  },
+
+  brand: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#111827",
+    marginBottom: 28,
+  },
+
+  brandGreen: {
+    color: GREEN,
   },
 
   title: {
-    color: "#FFFFFF",
-    fontSize: 28,
-    fontWeight: "800",
-    letterSpacing: -0.8,
+    fontSize: 30,
+    fontWeight: "700",
+    color: "#111827",
+    letterSpacing: -0.6,
   },
 
   subtitle: {
-    color: "rgba(255,255,255,0.72)",
-    fontSize: 14,
-    lineHeight: 21,
     marginTop: 8,
+    fontSize: 14,
+    color: "#6b7280",
+    lineHeight: 21,
   },
 
-  sheet: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    marginTop: -28,
-    paddingHorizontal: 24,
-    paddingTop: 26,
-    paddingBottom: 32,
-  },
-
-  errorContainer: {
+  errorBox: {
     flexDirection: "row",
-    backgroundColor: "#FEF3F2",
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 18,
+    alignItems: "flex-start",
     gap: 10,
+    marginBottom: 22,
+    padding: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#fecaca",
+    backgroundColor: "#fef2f2",
   },
 
   errorText: {
     flex: 1,
-    color: "#B42318",
-    fontSize: 13.5,
+    fontSize: 13,
+    color: "#b91c1c",
     lineHeight: 19,
   },
 
-  googleButton: {
-    height: 54,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#E1E7E3",
-    backgroundColor: "#FFFFFF",
-  },
-
-  googleText: {
-    color: "#14201A",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-
-  divider: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    marginVertical: 20,
-  },
-
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: "#E5E9E6",
-  },
-
-  dividerText: {
-    color: "#9AA89F",
-    fontSize: 13,
-  },
-
-  form: {
-    gap: 18,
-  },
-
-  inputGroup: {
-    gap: 8,
+  field: {
+    marginBottom: 22,
   },
 
   label: {
-    color: "#27352D",
-    fontSize: 13,
-    fontWeight: "600",
-  },
-
-  field: {
-    height: 56,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: "#E5EAE6",
-    backgroundColor: "#F7F9F7",
-  },
-
-  fieldFocused: {
-    borderColor: "#176B3A",
-    backgroundColor: "#FFFFFF",
-  },
-
-  fieldError: {
-    borderColor: "#FCA5A5",
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#374151",
+    marginBottom: 9,
   },
 
   input: {
-    flex: 1,
-    height: "100%",
-    color: "#14201A",
+    width: "100%",
+    paddingHorizontal: 16,
+    paddingVertical: Platform.OS === "ios" ? 15 : 13,
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    borderRadius: 11,
     fontSize: 15,
-    paddingVertical: 0,
+    color: "#111827",
   },
 
-  submitButton: {
-    height: 56,
-    backgroundColor: "#176B3A",
-    borderRadius: 15,
+  passwordWrapper: {
+    position: "relative",
+    justifyContent: "center",
+  },
+
+  passwordInput: {
+    paddingRight: 50,
+  },
+
+  eyeButton: {
+    position: "absolute",
+    right: 13,
+    padding: 6,
+  },
+
+  loginButton: {
+    marginTop: 6,
+    paddingVertical: 16,
+    borderRadius: 11,
+    backgroundColor: GREEN,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 6,
-    shadowColor: "#176B3A",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.22,
-    shadowRadius: 12,
-    elevation: 5,
   },
 
-  submitButtonText: {
-    color: "#FFFFFF",
-    fontSize: 15.5,
-    fontWeight: "700",
+  loginButtonText: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "600",
   },
 
-  loadingContent: {
+  loadingRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-  },
-
-  disabledButton: {
-    opacity: 0.65,
+    gap: 9,
   },
 
   pressed: {
-    opacity: 0.88,
-    transform: [{ scale: 0.985 }],
+    opacity: 0.85,
+    transform: [{ scale: 0.99 }],
   },
 
-  registerContainer: {
+  disabled: {
+    opacity: 0.6,
+  },
+
+  registerRow: {
     flexDirection: "row",
     justifyContent: "center",
-    alignItems: "center",
     flexWrap: "wrap",
-    marginTop: 24,
+    marginTop: 28,
   },
 
   registerText: {
-    color: "#6B7A71",
     fontSize: 13,
+    color: "#6b7280",
   },
 
   registerLink: {
-    color: "#176B3A",
     fontSize: 13,
-    fontWeight: "700",
-  },
-
-  footer: {
-    color: "#A6B2AB",
-    textAlign: "center",
-    fontSize: 11.5,
-    marginTop: 22,
+    fontWeight: "600",
+    color: GREEN_DARK,
   },
 });

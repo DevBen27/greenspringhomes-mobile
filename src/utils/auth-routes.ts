@@ -9,7 +9,7 @@ export function getHomeRoute(user: AuthUser): Href | null {
   switch (user.role) {
     case "tenant":
       return user.onboardingCompleted
-        ? "/tenant/tenant-home"
+        ? "/(tenant)/tenant-home"
         : "/(public)/onboarding/tenant";
 
     case "propertyOwner":
