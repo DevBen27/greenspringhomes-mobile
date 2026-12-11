@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Link, router, type Href } from "expo-router";
 import axios from "axios";
 import { useAuth } from "@/context/use-auth";
+import { getHomeRoute } from "@/utils/auth-routes";
 type FieldName = "email" | "password";
 
 type AuthUser = {
@@ -12,22 +13,6 @@ type AuthUser = {
   onboardingCompleted?: boolean;
 };
 
-function getHomeRoute(user: AuthUser): Href | null {
-  switch (user.role) {
-    case "tenant":
-      return user.onboardingCompleted ? "/tenant/tenant-home" : "/(public)/onboarding/tenant";
-    case "propertyOwner":
-      return user.onboardingCompleted ? "/property-owner/property-owner-home" : "/(public)/onboarding/property-owner";
-    case "serviceProvider":
-      return user.onboardingCompleted
-        ? "/service-provider/service-provider-home"
-        : "/(public)/onboarding/service-provider";
-    case "admin":
-      return "/admin/admin-home";
-    default:
-      return null;
-  }
-}
 
 export default function Login() {
   const { login } = useAuth();
