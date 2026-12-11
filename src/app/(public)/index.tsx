@@ -24,13 +24,13 @@ const ROLES: {
     icon: "key-outline",
     title: "I own property",
     description: "List it and find tenants",
-    route: "/register",
+    route: "/auth/register",
   },
   {
     icon: "construct-outline",
     title: "I offer a service or want to hire",
     description: "Carpenters, plumbers and more",
-    route: "/register",
+    route: "/auth/register",
   },
 ];
 
