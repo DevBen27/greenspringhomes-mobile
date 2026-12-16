@@ -93,6 +93,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#e5e7eb",
     zIndex: 10,
     elevation: 3,
+    paddingTop: 29,
   },
   headerContent: {
     minHeight: 76,

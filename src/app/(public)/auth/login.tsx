@@ -1,16 +1,5 @@
-
 import React, { useState } from "react";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, } from "react-native";
 import { Link, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import axios from "axios";
@@ -39,59 +28,66 @@ const Login = () => {
     setShowPassword((prev) => !prev);
   }
 
-  async function handleLogin() {
-    if (loading) return;
+ 
+    async function handleLogin() {
+      if (loading) return;
 
-    setError(null);
+      setError(null);
 
-    if (!email.trim() || !password) {
-      setError("Please enter your email and password.");
-      return;
+      if (!email.trim() || !password) {
+        setError("Please enter your email and password.");
+        return;
+      }
+
+      try {
+        setLoading(true);
+
+        const user = await login(email.trim().toLowerCase(), password);
+
+        if (user.role === "tenant") {
+          router.replace(
+            user.onboardingCompleted
+              ? "../../(tenant)/tenant-home"
+              : "/(public)/onboarding/tenant"
+          );
+
+        } else if (user.role === "propertyOwner") {
+          router.replace(
+            user.onboardingCompleted
+              ? "../(property-owner)/property-owner-home"
+              : "/(public)/onboarding/property-owner"
+          );
+
+        } else if (user.role === "serviceProvider") {
+          router.replace(
+            user.onboardingCompleted
+              ? "../(service-provider)/service-provider-home"
+              : "/(public)/onboarding/service-provider"
+          );
+
+        } else if (user.role === "admin") {
+          router.replace("./admin/admin-dashboard");
+
+        } else {
+          setError("Your account role could not be identified.");
+        }
+
+      } catch (error: unknown) {
+        if (axios.isAxiosError<ErrorResponse>(error)) {
+          setError(
+            error.response?.data?.message ||
+              "Unable to log in. Please check your credentials."
+          );
+        } else if (error instanceof Error) {
+          setError(error.message);
+        } else {
+          setError("Something went wrong. Please try again.");
+        }
+      } finally {
+        setLoading(false);
+      }
     }
 
-    try {
-      setLoading(true);
-
-      const user = await login(email.trim().toLowerCase(), password);
-
-      if (user.role === "tenant") {
-        router.replace(
-          user.onboardingCompleted
-            ? "/(public)/explore"
-            : "/(public)/onboarding/tenant"
-        );
-      } else if (user.role === "propertyOwner") {
-        router.replace(
-          user.onboardingCompleted
-            ? "/(public)"
-            : "/onboarding/property-owner"
-        );
-      } else if (user.role === "serviceProvider") {
-        router.replace(
-          user.onboardingCompleted
-            ? "/(public)"
-            : "/(public)/onboarding/service-provider"
-        );
-      } else if (user.role === "admin") {
-        router.replace("/(public)");
-      } else {
-        setError("Your account role could not be identified.");
-      }
-    } catch (error: unknown) {
-      if (axios.isAxiosError<ErrorResponse>(error)) {
-        setError(
-          error.response?.data?.message ||
-            "Unable to log in. Please check your credentials."
-        );
-      } else if (error instanceof Error) {
-        setError(error.message);
-      } else {
-        setError("Something went wrong. Please try again.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
 
   return (
     <KeyboardAvoidingView

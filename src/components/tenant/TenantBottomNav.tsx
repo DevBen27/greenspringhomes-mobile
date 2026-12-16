@@ -7,31 +7,31 @@ import { useAuth } from "@/context/use-auth";
 const navItems = [
   {
     label: "Home",
-    to: "/tenant",
+    to: "../../(tenant)/tenant-home",
     icon: "home-outline",
     activeIcon: "home",
   },
   {
     label: "Saved",
-    to: "/tenant/saved-properties",
+    to: "../../(tenant)/saved-properties",
     icon: "heart-outline",
     activeIcon: "heart",
   },
   {
     label: "Providers",
-    to: "/tenant/service-providers",
+    to: "../../(tenant)/tenant-service-providers",
     icon: "construct-outline",
     activeIcon: "construct",
   },
   {
     label: "Help",
-    to: "/tenant/support",
+    to: "../../(tenant)/support",
     icon: "headset-outline",
     activeIcon: "headset",
   },
   {
     label: "Profile",
-    to: "/tenant/settings",
+    to: "../../(tenant)/settings",
     icon: "person-outline",
     activeIcon: "person",
   },
