@@ -30,63 +30,63 @@ const Login = () => {
 
  
     async function handleLogin() {
-      if (loading) return;
+  if (loading) return;
 
-      setError(null);
+  setError(null);
 
-      if (!email.trim() || !password) {
-        setError("Please enter your email and password.");
-        return;
-      }
+  if (!email.trim() || !password) {
+    setError("Please enter your email and password.");
+    return;
+  }
 
-      try {
-        setLoading(true);
+  try {
+    setLoading(true);
 
-        const user = await login(email.trim().toLowerCase(), password);
+    const user = await login(email.trim().toLowerCase(), password);
 
-        if (user.role === "tenant") {
-          router.replace(
-            user.onboardingCompleted
-              ? "../../(tenant)/tenant-home"
-              : "/(public)/onboarding/tenant"
-          );
+    if (user.role === "tenant") {
+      router.replace(
+        user.onboardingCompleted
+          ? "/(tenant)/tenant-home"
+          : "/(public)/onboarding/tenant"
+      );
 
-        } else if (user.role === "propertyOwner") {
-          router.replace(
-            user.onboardingCompleted
-              ? "../(property-owner)/property-owner-home"
-              : "/(public)/onboarding/property-owner"
-          );
+    } else if (user.role === "propertyOwner") {
+      router.replace(
+        user.onboardingCompleted
+          ? "/(property-owner)/property-owner-home"
+          : "/(public)/onboarding/property-owner"
+      );
 
-        } else if (user.role === "serviceProvider") {
-          router.replace(
-            user.onboardingCompleted
-              ? "../(service-provider)/service-provider-home"
-              : "/(public)/onboarding/service-provider"
-          );
+    } else if (user.role === "serviceProvider") {
+      router.replace(
+        user.onboardingCompleted
+          ? "/service-provider/service-provider-home"
+          : "/(public)/onboarding/service-provider"
+      );
 
-        } else if (user.role === "admin") {
-          router.replace("./admin/admin-dashboard");
+    } else if (user.role === "admin") {
+      router.replace("/admin/admin-home");
 
-        } else {
-          setError("Your account role could not be identified.");
-        }
-
-      } catch (error: unknown) {
-        if (axios.isAxiosError<ErrorResponse>(error)) {
-          setError(
-            error.response?.data?.message ||
-              "Unable to log in. Please check your credentials."
-          );
-        } else if (error instanceof Error) {
-          setError(error.message);
-        } else {
-          setError("Something went wrong. Please try again.");
-        }
-      } finally {
-        setLoading(false);
-      }
+    } else {
+      setError("Your account role could not be identified.");
     }
+
+  } catch (error: unknown) {
+    if (axios.isAxiosError<ErrorResponse>(error)) {
+      setError(
+        error.response?.data?.message ||
+          "Unable to log in. Please check your credentials."
+      );
+    } else if (error instanceof Error) {
+      setError(error.message);
+    } else {
+      setError("Something went wrong. Please try again.");
+    }
+  } finally {
+    setLoading(false);
+  }
+}
 
 
   return (

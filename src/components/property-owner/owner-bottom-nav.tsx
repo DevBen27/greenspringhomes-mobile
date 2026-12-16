@@ -1,5 +1,14 @@
+
 import { useState } from "react";
-import { View, Text, StyleSheet, Pressable, Modal, ActivityIndicator, } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  Modal,
+  ActivityIndicator,
+  Alert,
+} from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { usePathname, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -9,27 +18,27 @@ const navItems = [
   {
     label: "Home",
     icon: "home",
-    href: "/property-owner/property-owner-home",
+    href: "/(property-owner)/property-owner-home",
   },
   {
     label: "Add",
     icon: "plus-circle",
-    href: "/property-owner/property-owner-add",
+    href: "/(property-owner)/property-owner-add",
   },
   {
     label: "Properties",
     icon: "briefcase",
-    href: "/property-owner/properties",
+    href: "/(property-owner)/owner-properties",
   },
   {
     label: "Help",
     icon: "headphones",
-    href: "/property-owner/support",
+    href: "/(tenant)/support",
   },
   {
     label: "Settings",
     icon: "settings",
-    href: "/property-owner/settings",
+    href: "/(property-owner)/owner-settings",
   },
 ] as const;
 
@@ -51,13 +60,11 @@ const OwnerBottomNav = () => {
       await logout();
 
       setShowLogoutModal(false);
-      router.replace("../(public)/auth/login");
+
+      router.replace("/(public)/auth/login");
     } catch (error: unknown) {
       console.error("Logout failed:", error);
 
-      setShowLogoutModal(false);
-
-      const { Alert } = require("react-native");
       Alert.alert(
         "Logout Failed",
         "Unable to log out. Please try again."
@@ -68,16 +75,25 @@ const OwnerBottomNav = () => {
   };
 
   const isActive = (href: string) => {
-    if (href === "/property-owner/property-owner-home") {
-      return pathname === href;
+    const normalizedHref = href.replace(/^\([^)]*\)/, "");
+
+    const normalizedPathname = pathname.replace(
+      /^\([^)]*\)/,
+      ""
+    );
+
+    if (href.includes("property-owner-home")) {
+      return normalizedPathname === normalizedHref;
     }
 
-    return pathname === href || pathname.startsWith(`${href}/`);
+    return (
+      normalizedPathname === normalizedHref ||
+      normalizedPathname.startsWith(`${normalizedHref}/`)
+    );
   };
 
   return (
     <>
-      {/* Bottom Navigation */}
       <View
         style={[
           styles.container,
@@ -96,7 +112,7 @@ const OwnerBottomNav = () => {
               {active && <View style={styles.activeIndicator} />}
 
               <Feather
-                name={item.icon}
+                name={item.icon as React.ComponentProps<typeof Feather>["name"]}
                 size={21}
                 color={active ? "#16A34A" : "#6B7280"}
                 style={active ? styles.activeIcon : undefined}
@@ -115,18 +131,15 @@ const OwnerBottomNav = () => {
           );
         })}
 
-        {/* Logout */}
         <Pressable
           style={styles.navItem}
           onPress={() => setShowLogoutModal(true)}
         >
           <Feather name="log-out" size={21} color="#6B7280" />
-
           <Text style={styles.navLabel}>Logout</Text>
         </Pressable>
       </View>
 
-      {/* Logout Confirmation Modal */}
       <Modal
         visible={showLogoutModal}
         transparent
@@ -138,13 +151,8 @@ const OwnerBottomNav = () => {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            {/* Logout Icon */}
             <View style={styles.logoutIconContainer}>
-              <Feather
-                name="log-out"
-                size={26}
-                color="#EF4444"
-              />
+              <Feather name="log-out" size={26} color="#EF4444" />
             </View>
 
             <Text style={styles.modalTitle}>
@@ -157,7 +165,6 @@ const OwnerBottomNav = () => {
               again to access your property dashboard and listings.
             </Text>
 
-            {/* Modal Actions */}
             <View style={styles.modalActions}>
               <Pressable
                 disabled={isLoggingOut}
@@ -251,7 +258,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
-  // Modal
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
