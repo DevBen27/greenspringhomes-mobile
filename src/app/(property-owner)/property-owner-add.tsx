@@ -1,14 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
 
-const propertyOwnerHome = () => {
+const PropertyOwnerAdd = () => {
   return (
     <View>
-      <Text>property-owner-home</Text>
+      <Text>property-owner-add</Text>
     </View>
   )
 }
 
-export default propertyOwnerHome
+export default PropertyOwnerAdd
 
 const styles = StyleSheet.create({})

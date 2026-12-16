@@ -44,27 +44,29 @@ const VerifyEmail = () => {
 
       setCurrentUser(result.user);
 
+      
       if (result.user.role === "tenant") {
         router.replace(
           (result.user.onboardingCompleted
-            ? "/tenant"
-            : "../onboarding/tenant.tsx") as never
+            ? "/tenant-home"
+            : "/onboarding/tenant") as never
         );
       } else if (result.user.role === "propertyOwner") {
         router.replace(
           (result.user.onboardingCompleted
-            ? "/owner"
-            : "../onboarding/property-owner.tsx") as never
+            ? "/property-owner-home"
+            : "/onboarding/property-owner") as never
         );
       } else if (result.user.role === "serviceProvider") {
         router.replace(
           (result.user.onboardingCompleted
-            ? "/service-provider"
-            : "../onboarding/service-provider.tsx") as never
+            ? "/service-provider/service-provider-home"
+            : "/onboarding/service-provider") as never
         );
       } else if (result.user.role === "admin") {
-        router.replace("/admin" as never);
+        router.replace("/admin/admin-home" as never);
       }
+
     } catch (error: unknown) {
       let message = "Verification failed. Please check your code and try again.";
 

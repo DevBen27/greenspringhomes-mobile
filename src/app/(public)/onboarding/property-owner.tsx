@@ -38,7 +38,7 @@ export default function PropertyOwnerOnboarding() {
 
       setCurrentUser(response.data.user);
 
-      router.replace("../owner/" as never);
+      router.replace("/(property-owner)/property-owner-home" as never);
     } catch (error: unknown) {
       console.error("Property owner onboarding error:", error);
 
