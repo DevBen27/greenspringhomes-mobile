@@ -33,7 +33,7 @@ const navItems = [
   {
     label: "Help",
     icon: "headphones",
-    href: "/(tenant)/support",
+    href: "/(property-owner)/support",
   },
   {
     label: "Settings",

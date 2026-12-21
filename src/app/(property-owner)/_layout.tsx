@@ -1,6 +1,11 @@
 
 import React, { useState } from "react";
-import { View, Pressable, StyleSheet } from "react-native";
+import {
+  View,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native";
 import { Slot } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import OwnerSidebar from "@/components/property-owner/owner-sidebar";
@@ -8,17 +13,24 @@ import OwnerBottomNav from "@/components/property-owner/owner-bottom-nav";
 
 export default function PropertyOwnerLayout() {
   const [sidebarVisible, setSidebarVisible] = useState(false);
+  const { width } = useWindowDimensions();
+
+  // Show sidebar toggle only on tablet and desktop.
+  const isLargeScreen = width >= 768;
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => setSidebarVisible(true)}
-          style={styles.menuButton}
-        >
-          <Ionicons name="menu" size={27} color="#14532D" />
-        </Pressable>
-      </View>
+      {isLargeScreen && (
+        <View style={styles.header}>
+          <Pressable
+            onPress={() => setSidebarVisible(true)}
+            style={styles.menuButton}
+            hitSlop={10}
+          >
+            <Ionicons name="menu" size={27} color="#14532D" />
+          </Pressable>
+        </View>
+      )}
 
       <View style={styles.content}>
         <Slot />
@@ -26,10 +38,12 @@ export default function PropertyOwnerLayout() {
 
       <OwnerBottomNav />
 
-      <OwnerSidebar
-        visible={sidebarVisible}
-        onClose={() => setSidebarVisible(false)}
-      />
+      {isLargeScreen && (
+        <OwnerSidebar
+          visible={sidebarVisible}
+          onClose={() => setSidebarVisible(false)}
+        />
+      )}
     </View>
   );
 }
@@ -43,7 +57,8 @@ const styles = StyleSheet.create({
     height: 52,
     justifyContent: "center",
     paddingHorizontal: 16,
-    backgroundColor: "#FFFFFF",
+    // backgroundColor: "#FFFFFF",
+    // backgroundColor: "red",
   },
   menuButton: {
     width: 42,

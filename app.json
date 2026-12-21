@@ -1,17 +1,18 @@
+
 {
   "expo": {
     "name": "GreenSpringHomes",
     "slug": "greenspringhomes",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/icon.jpeg",
     "scheme": "greenspringhomes",
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/android-icon-foreground.jpeg",
+        "monochromeImage": "./assets/images/android-icon-monochrome.jpeg"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.benakhere.greenspringhomes",
@@ -19,15 +20,15 @@
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.jpeg"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
-          "image": "./assets/images/splash-icon.png",
+          "backgroundColor": "#0F2A1D",
+          "image": "./assets/images/splash-icon.jpeg",
           "imageWidth": 180,
           "resizeMode": "contain"
         }

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/context/use-auth";
 import api from "@/services/api";
+import CompleteContactBanner from "@/components/property-owner/contact-banner";
 
 // --------------------------------------------------
 // TYPES
@@ -183,48 +184,12 @@ const CardSkeleton = () => {
 // CONTACT BANNER
 // --------------------------------------------------
 
-const CompleteContactBanner = ({
-  user,
-}: {
-  user: any;
-}) => {
-  const router = useRouter();
-
-  const hasPhone = Boolean(user?.phoneNumber);
-
-  if (hasPhone) return null;
-
-  return (
-    <Pressable
-      style={styles.contactBanner}
-      onPress={() => router.push("/property-owner/settings" as any)}
-    >
-      <View style={styles.bannerIcon}>
-        <Feather name="phone" size={20} color="#D97706" />
-      </View>
-
-      <View style={{ flex: 1 }}>
-        <Text style={styles.bannerTitle}>
-          Complete your contact details
-        </Text>
-
-        <Text style={styles.bannerDescription}>
-          Add your phone number so potential tenants can reach you.
-        </Text>
-      </View>
-
-      <Feather name="chevron-right" size={20} color="#D97706" />
-    </Pressable>
-  );
-};
 
 // --------------------------------------------------
 // PUBLIC PROPERTY LINK
 // --------------------------------------------------
 
-const PublicPropertyLink = ({
-  user,
-}: {
+const PublicPropertyLink = ({ user, }: {
   user: any;
 }) => {
   const slug = user?.publicProfile?.slug;
@@ -237,39 +202,43 @@ const PublicPropertyLink = ({
 
   return (
     <View style={styles.publicCard}>
-      <View style={styles.publicIcon}>
-        <Feather name="globe" size={20} color="#7C3AED" />
-      </View>
+  <View style={styles.publicIcon}>
+    <Feather name="globe" size={20} color="#7C3AED" />
+  </View>
 
-      <Text style={styles.publicTitle}>
-        Your public profile
+  <Text style={styles.publicTitle}>
+    Your public profile
+  </Text>
+
+  <Text style={styles.publicDescription}>
+    Share your property listings with potential tenants.
+  </Text>
+
+  {publicUrl ? (
+    <Pressable
+      style={styles.publicButton}
+      onPress={() =>
+        router.push("/(property-owner)/owner-settings")
+      }
+    >
+      <Feather name="external-link" size={15} color="#FFFFFF" />
+      <Text style={styles.publicButtonText}>
+        Manage profile
       </Text>
-
-      <Text style={styles.publicDescription}>
-        Share your property listings with potential tenants.
+    </Pressable>
+  ) : (
+    <Pressable
+      style={styles.publicButton}
+      onPress={() =>
+        router.push("/(property-owner)/owner-settings")
+      }
+    >
+      <Text style={styles.publicButtonText}>
+        Create your profile
       </Text>
-
-      {publicUrl ? (
-        <Pressable
-          style={styles.publicButton}
-          onPress={() => router.push("/property-owner/settings" as any)}
-        >
-          <Feather name="external-link" size={15} color="#FFFFFF" />
-          <Text style={styles.publicButtonText}>
-            Manage profile
-          </Text>
-        </Pressable>
-      ) : (
-        <Pressable
-          style={styles.publicButton}
-          onPress={() => router.push("/property-owner/settings" as any)}
-        >
-          <Text style={styles.publicButtonText}>
-            Create your profile
-          </Text>
-        </Pressable>
-      )}
-    </View>
+    </Pressable>
+  )}
+</View>
   );
 };
 
@@ -533,7 +502,7 @@ const PropertyOwnerHome = () => {
         }
       >
         {/* CONTACT BANNER */}
-        <CompleteContactBanner user={currentUser} />
+        <CompleteContactBanner/>
 
         {/* HEADER */}
         <View style={styles.header}>
@@ -625,11 +594,7 @@ const PropertyOwnerHome = () => {
 
                 <Pressable
                   style={styles.primaryButton}
-                  onPress={() =>
-                    router.push(
-                      "/property-owner/properties/add" as any
-                    )
-                  }
+                  onPress={() => router.push("/(property-owner)/property-owner-add") }
                 >
                   <Feather name="plus" size={19} color="#FFFFFF" />
 
@@ -892,11 +857,7 @@ const PropertyOwnerHome = () => {
           styles.floatingButton,
           { bottom: 85 + insets.bottom },
         ]}
-        onPress={() =>
-          router.push(
-            "/property-owner/properties/add" as any
-          )
-        }
+        onPress={() => router.push("/(property-owner)/property-owner-add") }
       >
         <Feather name="plus" size={21} color="#FFFFFF" />
 
@@ -998,7 +959,6 @@ const PropertyOwnerHome = () => {
 
 export default PropertyOwnerHome;
 
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -1013,7 +973,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 12,
+    marginTop: 30,
     marginBottom: 24,
   },
 
