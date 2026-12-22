@@ -1,3 +1,4 @@
+
 import type { Href } from "expo-router";
 
 type AuthUser = {
@@ -14,7 +15,7 @@ export function getHomeRoute(user: AuthUser): Href | null {
 
     case "propertyOwner":
       return user.onboardingCompleted
-        ? "/property-owner/property-owner-home"
+        ? "/(property-owner)/property-owner-home"
         : "/(public)/onboarding/property-owner";
 
     case "serviceProvider":

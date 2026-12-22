@@ -1,14 +1,8 @@
-
-import React from "react";
-import {
-  Alert,
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View, } from "react-native";
 import * as ImagePicker from "expo-image-picker";
+import * as ImageManipulator from "expo-image-manipulator";
+import { SaveFormat } from "expo-image-manipulator";
 import { Ionicons } from "@expo/vector-icons";
 
 interface ImagesProps {
@@ -20,13 +14,47 @@ interface ImagesProps {
 }
 
 const MAX_IMAGES = 5;
+const MAX_IMAGE_WIDTH = 2000;
 
 const Images = ({
   images,
   handleImageChange,
   removeImage,
 }: ImagesProps) => {
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const remainingImages = MAX_IMAGES - images.length;
+
+ 
+const convertToJPEG = async (
+  asset: ImagePicker.ImagePickerAsset,
+  index: number
+): Promise<ImagePicker.ImagePickerAsset> => {
+  const actions =
+    asset.width > MAX_IMAGE_WIDTH
+      ? [{ resize: { width: MAX_IMAGE_WIDTH } }]
+      : [];
+
+  const convertedImage =
+    await ImageManipulator.manipulateAsync(
+      asset.uri,
+      actions,
+      {
+        compress: 0.85,
+        format: ImageManipulator.SaveFormat.JPEG,
+      }
+    );
+
+  return {
+    ...asset,
+    uri: convertedImage.uri,
+    width: convertedImage.width,
+    height: convertedImage.height,
+    mimeType: "image/jpeg",
+    fileName: `property-image-${Date.now()}-${index}.jpg`,
+  };
+};
+
 
   const openImagePicker = async () => {
     if (remainingImages <= 0) {
@@ -36,6 +64,8 @@ const Images = ({
       );
       return;
     }
+
+    if (isProcessing) return;
 
     try {
       const permission =
@@ -53,30 +83,40 @@ const Images = ({
         mediaTypes: ["images"],
         allowsMultipleSelection: true,
         selectionLimit: remainingImages,
-        quality: 0.85,
+        quality: 1,
       });
 
-      if (result.canceled) return;
+      if (result.canceled || !result.assets.length) return;
 
-      const selectedImages = result.assets.filter((asset) => {
-        const mimeType = asset.mimeType?.toLowerCase();
+      setIsProcessing(true);
 
-        return (
-          !mimeType ||
-          ["image/jpeg", "image/png", "image/webp"].includes(mimeType)
-        );
-      });
+      const convertedImages: ImagePicker.ImagePickerAsset[] = [];
 
-      if (selectedImages.length !== result.assets.length) {
-        Alert.alert(
-          "Unsupported image",
-          "Only PNG, JPG and WEBP images are supported."
-        );
+      // Process images one at a time to reduce memory usage.
+      for (let index = 0; index < result.assets.length; index++) {
+        const asset = result.assets[index];
+
+        try {
+          const converted = await convertToJPEG(asset, index);
+          convertedImages.push(converted);
+        } catch (error) {
+          console.error(
+            `Failed to convert image ${index + 1}:`,
+            error
+          );
+        }
       }
 
-      if (selectedImages.length === 0) return;
+      if (convertedImages.length > 0) {
+        handleImageChange(convertedImages);
+      }
 
-      handleImageChange(selectedImages);
+      if (convertedImages.length < result.assets.length) {
+        Alert.alert(
+          "Some images could not be processed",
+          `${convertedImages.length} of ${result.assets.length} images were successfully prepared. Please try selecting the remaining images again.`
+        );
+      }
     } catch (error) {
       console.error("Image picker error:", error);
 
@@ -84,12 +124,13 @@ const Images = ({
         "Image selection failed",
         "Something went wrong while selecting your images. Please try again."
       );
+    } finally {
+      setIsProcessing(false);
     }
   };
 
   return (
     <View style={styles.container}>
-      {/* SECTION HEADER */}
       <View style={styles.header}>
         <View style={styles.iconContainer}>
           <Ionicons
@@ -101,7 +142,6 @@ const Images = ({
 
         <View style={styles.headerText}>
           <Text style={styles.heading}>Property Images</Text>
-
           <Text style={styles.subtitle}>
             Add clear photos of the property. Maximum 5 images.
           </Text>
@@ -109,14 +149,17 @@ const Images = ({
       </View>
 
       <View style={styles.content}>
-        {/* IMAGE PICKER */}
         <Pressable
           onPress={openImagePicker}
-          disabled={remainingImages <= 0}
+          disabled={remainingImages <= 0 || isProcessing}
           style={({ pressed }) => [
             styles.uploadArea,
-            pressed && remainingImages > 0 && styles.uploadAreaPressed,
-            remainingImages <= 0 && styles.uploadAreaDisabled,
+            pressed &&
+              remainingImages > 0 &&
+              !isProcessing &&
+              styles.uploadAreaPressed,
+            (remainingImages <= 0 || isProcessing) &&
+              styles.uploadAreaDisabled,
           ]}
         >
           <View style={styles.uploadIcon}>
@@ -132,21 +175,31 @@ const Images = ({
           </Text>
 
           <Text style={styles.uploadSubtitle}>
-            PNG, JPG or WEBP
+            JPEG, PNG, WEBP and iPhone photos supported
           </Text>
 
           <View style={styles.chooseButton}>
-            <Ionicons
-              name="add"
-              size={18}
-              color="#059669"
-            />
-
-            <Text style={styles.chooseButtonText}>
-              {remainingImages <= 0
-                ? "Maximum images reached"
-                : "Choose Images"}
-            </Text>
+            {isProcessing ? (
+              <>
+                <ActivityIndicator size="small" color="#059669" />
+                <Text style={styles.chooseButtonText}>
+                  Preparing images...
+                </Text>
+              </>
+            ) : (
+              <>
+                <Ionicons
+                  name="add"
+                  size={18}
+                  color="#059669"
+                />
+                <Text style={styles.chooseButtonText}>
+                  {remainingImages <= 0
+                    ? "Maximum images reached"
+                    : "Choose Images"}
+                </Text>
+              </>
+            )}
           </View>
 
           <Text style={styles.remainingText}>
@@ -154,7 +207,6 @@ const Images = ({
           </Text>
         </Pressable>
 
-        {/* IMAGE PREVIEWS */}
         {images.length > 0 && (
           <View style={styles.previewContainer}>
             <View style={styles.previewGrid}>
@@ -209,173 +261,157 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
+    padding: 16,
+    marginBottom: 20,
     borderWidth: 1,
-    borderColor: "#F3F4F6",
-    overflow: "hidden",
+    borderColor: "#E5E7EB",
   },
-
   header: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    marginBottom: 20,
   },
-
   iconContainer: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     borderRadius: 12,
-    backgroundColor: "#FAF5FF",
+    backgroundColor: "#F3E8FF",
     alignItems: "center",
     justifyContent: "center",
+    marginRight: 12,
   },
-
   headerText: {
     flex: 1,
   },
-
   heading: {
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 17,
+    fontWeight: "700",
     color: "#111827",
   },
-
   subtitle: {
-    marginTop: 4,
     fontSize: 12,
     color: "#6B7280",
+    marginTop: 4,
+    lineHeight: 18,
   },
-
   content: {
-    padding: 20,
+    width: "100%",
   },
-
   uploadArea: {
-    minHeight: 210,
-    borderWidth: 2,
+    borderWidth: 1.5,
+    borderColor: "#A7F3D0",
     borderStyle: "dashed",
-    borderColor: "#D1D5DB",
-    borderRadius: 16,
-    backgroundColor: "#F9FAFB",
+    borderRadius: 14,
+    padding: 22,
     alignItems: "center",
-    justifyContent: "center",
-    padding: 20,
-  },
-
-  uploadAreaPressed: {
-    borderColor: "#34D399",
     backgroundColor: "#F0FDF4",
   },
-
-  uploadAreaDisabled: {
-    opacity: 0.65,
+  uploadAreaPressed: {
+    backgroundColor: "#DCFCE7",
   },
-
+  uploadAreaDisabled: {
+    opacity: 0.6,
+  },
   uploadIcon: {
     width: 58,
     height: 58,
-    borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    borderRadius: 30,
+    backgroundColor: "#D1FAE5",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 14,
+    marginBottom: 12,
   },
-
   uploadTitle: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#374151",
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#111827",
   },
-
   uploadSubtitle: {
     fontSize: 12,
     color: "#6B7280",
-    marginTop: 5,
+    marginTop: 6,
+    textAlign: "center",
   },
-
   chooseButton: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 6,
     backgroundColor: "#FFFFFF",
-    paddingHorizontal: 15,
-    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: "#A7F3D0",
     borderRadius: 9,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
     marginTop: 16,
-    elevation: 1,
   },
-
   chooseButtonText: {
-    fontSize: 12,
-    fontWeight: "600",
     color: "#059669",
+    fontSize: 13,
+    fontWeight: "700",
   },
-
   remainingText: {
     fontSize: 11,
-    color: "#9CA3AF",
+    color: "#6B7280",
     marginTop: 12,
   },
-
   previewContainer: {
-    marginTop: 18,
+    marginTop: 20,
   },
-
   previewGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 10,
   },
-
   imageWrapper: {
     width: "31%",
     aspectRatio: 1,
-    borderRadius: 12,
-    overflow: "hidden",
-    backgroundColor: "#F3F4F6",
+    position: "relative",
+    borderRadius: 10,
+    overflow: "visible",
   },
-
   previewImage: {
     width: "100%",
     height: "100%",
+    borderRadius: 10,
+    backgroundColor: "#F3F4F6",
   },
-
   removeButton: {
     position: "absolute",
-    top: 7,
-    right: 7,
-    width: 29,
-    height: 29,
+    top: -7,
+    right: -7,
+    width: 27,
+    height: 27,
     borderRadius: 15,
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
-    elevation: 2,
+    elevation: 3,
+    shadowColor: "#000000",
+    shadowOpacity: 0.15,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
   },
-
   imageNumber: {
     position: "absolute",
-    bottom: 7,
-    left: 7,
-    width: 23,
-    height: 23,
-    borderRadius: 12,
-    backgroundColor: "rgba(15,42,29,0.8)",
+    bottom: 6,
+    left: 6,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "rgba(0,0,0,0.65)",
     alignItems: "center",
     justifyContent: "center",
   },
-
   imageNumberText: {
-    fontSize: 11,
     color: "#FFFFFF",
-    fontWeight: "600",
+    fontSize: 11,
+    fontWeight: "700",
   },
-
   selectedText: {
-    marginTop: 12,
     fontSize: 12,
-    color: "#6B7280",
+    color: "#059669",
+    fontWeight: "600",
+    marginTop: 12,
   },
 });
