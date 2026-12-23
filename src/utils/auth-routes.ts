@@ -1,4 +1,3 @@
-
 import type { Href } from "expo-router";
 
 type AuthUser = {

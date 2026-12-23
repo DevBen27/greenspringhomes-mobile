@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View, } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
-import { SaveFormat } from "expo-image-manipulator";
 import { Ionicons } from "@expo/vector-icons";
 
 interface ImagesProps {

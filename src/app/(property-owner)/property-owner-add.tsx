@@ -58,9 +58,7 @@ const PropertyOwnerAdd = () => {
   const [address, setAddress] = useState("");
 
   // Media
-  const [images, setImages] = useState<
-    ImagePicker.ImagePickerAsset[]
-  >([]);
+  const [images, setImages] = useState< ImagePicker.ImagePickerAsset[] >([]);
   const [video, setVideo] = useState<SelectedVideo | null>(null);
 
   // Form status
@@ -96,64 +94,66 @@ const PropertyOwnerAdd = () => {
   };
 
   // Select property video
-  const handleVideoChange = async () => {
-    try {
-      setError("");
+  
+const handleVideoChange = async () => {
+  try {
+    setError("");
 
-      const result = await DocumentPicker.getDocumentAsync({
-        type: ALLOWED_VIDEO_TYPES,
-        copyToCacheDirectory: true,
-        multiple: false,
-      });
+    // Request access to the iPhone Photos library.
+    const permission =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-      if (result.canceled || !result.assets?.length) {
-        return;
-      }
-
-      const selectedVideo = result.assets[0];
-
-      const fileName = selectedVideo.name.toLowerCase();
-
-      const validExtension =
-        fileName.endsWith(".mp4") ||
-        fileName.endsWith(".webm") ||
-        fileName.endsWith(".mov");
-
-      const mimeType = selectedVideo.mimeType ?? "";
-
-      if (
-        !ALLOWED_VIDEO_TYPES.includes(mimeType) &&
-        !validExtension
-      ) {
-        setError("Please select an MP4, WebM or MOV video.");
-        return;
-      }
-
-      if (
-        selectedVideo.size !== undefined &&
-        selectedVideo.size > MAX_VIDEO_SIZE
-      ) {
-        setError("Video size cannot exceed 50MB.");
-        return;
-      }
-
-      setVideo({
-        uri: selectedVideo.uri,
-        name: selectedVideo.name,
-        mimeType:
-          mimeType ||
-          (fileName.endsWith(".webm")
-            ? "video/webm"
-            : fileName.endsWith(".mov")
-              ? "video/quicktime"
-              : "video/mp4"),
-        size: selectedVideo.size ?? 0,
-      });
-    } catch (error: unknown) {
-      console.error("Video selection error:", error);
-      setError("Unable to select video. Please try again.");
+    if (!permission.granted) {
+      Alert.alert(
+        "Permission required",
+        "Please allow GreenSpringHomes to access your Photos library to select a property video."
+      );
+      return;
     }
-  };
+
+    // Open the iPhone Photos library, showing videos only.
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["videos"],
+      allowsEditing: false,
+      quality: 1,
+      videoExportPreset: ImagePicker.VideoExportPreset.Passthrough,
+    });
+
+    if (result.canceled || !result.assets?.length) {
+      return;
+    }
+
+    const selectedVideo = result.assets[0];
+
+    const fileName =
+      selectedVideo.fileName ?? `property-video-${Date.now()}.mp4`;
+
+    const mimeType = selectedVideo.mimeType ?? "video/mp4";
+    const fileSize = selectedVideo.fileSize ?? 0;
+
+    if (!mimeType.startsWith("video/")) {
+      setError("Please select a valid video.");
+      return;
+    }
+
+    if (fileSize > MAX_VIDEO_SIZE) {
+      setError("Video size cannot exceed 50MB.");
+      return;
+    }
+
+    setVideo({
+      uri: selectedVideo.uri,
+      name: fileName,
+      mimeType,
+      size: fileSize,
+    });
+
+  } catch (error: unknown) {
+    console.error("Video selection error:", error);
+    setError("Unable to select video. Please try again.");
+  }
+};
+
 
   // Remove selected video
   const removeVideo = () => {
@@ -252,29 +252,17 @@ const PropertyOwnerAdd = () => {
         ]
       );
     } catch (error: unknown) {
-      console.error("Property submission error:", error);
+  if (axios.isAxiosError(error)) {
+    console.log("PROPERTY SUBMISSION FAILED");
+    console.log("Status:", error.response?.status);
+    console.log("Backend response:", error.response?.data);
+    console.log("Request URL:", error.config?.url);
+  } else {
+    console.error("Unexpected submission error:", error);
+  }
 
-      if (axios.isAxiosError<ApiErrorResponse>(error)) {
-        const validationErrors = error.response?.data?.errors;
-
-        if (
-          Array.isArray(validationErrors) &&
-          validationErrors.length > 0
-        ) {
-          setError(
-            validationErrors[0]?.msg ??
-              "Please check the information you provided."
-          );
-        } else {
-          setError(
-            error.response?.data?.message ??
-              "Failed to add property. Please try again."
-          );
-        }
-      } else {
-        setError("Something went wrong. Please try again.");
-      }
-    } finally {
+  setError("Property submission failed. Please try again.");
+} finally {
       setLoading(false);
     }
   };

@@ -9,10 +9,10 @@ if (!API_URL) {
 
 const api = axios.create({
   baseURL: API_URL.replace(/\/$/, ""),
+  timeout: 60000,
   headers: {
-    "Content-Type": "application/json",
+    Accept: "application/json",
   },
-  timeout: 30000,
 });
 
 // Attach JWT to outgoing requests
